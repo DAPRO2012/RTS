@@ -5,8 +5,10 @@ public class KeyBinding : IBind
     public Identifier Id { get; }
     public Keys BoundKey { get; set; }
     
-    private bool isDown;
-    private int pressTime;
+    public bool IsDown { get; private set; }
+    public bool WasPressed { get; private set; }
+    public bool WasReleased { get; private set; }
+    private int pressCount;
 
     public KeyBinding(Identifier id, Keys defaultKey)
     {
@@ -17,24 +19,22 @@ public class KeyBinding : IBind
     public void Update((KeyboardState keyboard, MouseState mouse) states)
     {
         bool currentlyDown = states.keyboard.IsKeyDown(BoundKey);
-        
-        if (currentlyDown && !isDown)
-        {
-            pressTime++;
-        }
-        
-        isDown = currentlyDown;
-    }
 
-    public bool IsDown() => isDown;
+        WasPressed = currentlyDown && !IsDown;
+        WasReleased = !currentlyDown && IsDown;
+
+        if (WasPressed)
+            pressCount++;
+
+        IsDown = currentlyDown;
+    }
 
     public bool ConsumeClick()
     {
-        if (pressTime > 0)
-        {
-            pressTime--;
-            return true;
-        }
-        return false;
+        if (pressCount <= 0)
+            return false;
+
+        pressCount--;
+        return true;
     }
 }

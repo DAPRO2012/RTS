@@ -17,6 +17,7 @@ public class MenuScene(ContentManager content, TextureManager textureManager, Sc
         Text = "Continue"
     };
 
+    private bool _continuePressed;
 
     public override void Initialize(ContentManager content)
     {
@@ -33,6 +34,23 @@ public class MenuScene(ContentManager content, TextureManager textureManager, Sc
 
     public override void Update(GameTime gt)
     {
+        ContinueButton.Arrange(Main.Dimensions.Bounds);
+
+        MouseBinding leftClick = InputManager.Instance.LeftClick;
+        bool pointerInside = ContinueButton.IsVisible
+            && ContinueButton.IsEnabled
+            && ContinueButton.Bounds.Contains(InputManager.Instance.MousePosition);
+
+        if (leftClick.WasPressed)
+            _continuePressed = pointerInside;
+
+        if (leftClick.WasReleased && _continuePressed)
+        {
+            _continuePressed = false;
+            if (pointerInside)
+                Scene.Set(Identifier.fromDefaultNamespace("game"), ScreenManager);
+        }
+
         Elements.ForEach(e => e.Update(gt));
     }
 
@@ -46,7 +64,6 @@ public class MenuScene(ContentManager content, TextureManager textureManager, Sc
                 sb,
                 new Rectangle(0, Main.Dimensions.Height - gradHeight, Main.Dimensions.Width, gradHeight),
                 Color.White);
-            ContinueButton.Arrange(Main.Dimensions.Bounds);
             Elements.ForEach(e => e.Draw(sb, renderer));
         sb.End();
     }

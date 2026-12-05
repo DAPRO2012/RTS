@@ -4,7 +4,9 @@ public class MouseBinding : IBind
 {
     public Identifier Id { get; }
     public MouseButton BoundButton { get; set; }
-    
+    public bool WasPressed { get; private set; }
+    public bool WasReleased { get; private set; }
+
     private bool isDown;
     private int pressCount;
 
@@ -26,11 +28,12 @@ public class MouseBinding : IBind
             _ => false
         };
 
-        if (currentlyDown && !isDown)
-        {
+        WasPressed = currentlyDown && !isDown;
+        WasReleased = !currentlyDown && isDown;
+
+        if (WasPressed)
             pressCount++;
-        }
-        
+
         isDown = currentlyDown;
     }
 

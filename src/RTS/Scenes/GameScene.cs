@@ -42,13 +42,13 @@ public class GameScene(ContentManager content, TextureManager textureManager, Sc
 
         Vector2 movementDirection = new();
 
-        if (InputManager.Instance.MoveForward.IsDown())
+        if (InputManager.Instance.MoveForward.IsDown)
             movementDirection.Y -= 1f;
-        if (InputManager.Instance.MoveBackward.IsDown())
+        if (InputManager.Instance.MoveBackward.IsDown)
             movementDirection.Y += 1f;
-        if (InputManager.Instance.MoveLeft.IsDown())
+        if (InputManager.Instance.MoveLeft.IsDown)
             movementDirection.X -= 1f;
-        if (InputManager.Instance.MoveRight.IsDown())
+        if (InputManager.Instance.MoveRight.IsDown)
             movementDirection.X += 1f;
 
         player.HasMovementInput = movementDirection != Vector2.Zero;

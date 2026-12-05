@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 
 public class InputManager
@@ -13,6 +14,7 @@ public class InputManager
     public KeyBinding MoveRight { get; private set; }
 
     public MouseBinding LeftClick { get; private set; }
+    public Point MousePosition { get; private set; }
 
     public InputManager()
     {
@@ -36,6 +38,7 @@ public class InputManager
     {
         KeyboardState kstate = Keyboard.GetState();
         MouseState mstate = Mouse.GetState();
+        MousePosition = mstate.Position;
 
         foreach (IBind binding in bindings.Values)
         {

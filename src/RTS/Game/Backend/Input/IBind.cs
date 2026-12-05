@@ -6,6 +6,5 @@ public interface IBind
 
     public void Update((KeyboardState keyboard, MouseState mouse) states);
 
-    public bool IsDown();
     public bool ConsumeClick();
 }
