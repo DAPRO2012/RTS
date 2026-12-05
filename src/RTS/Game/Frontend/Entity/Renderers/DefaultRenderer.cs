@@ -5,8 +5,10 @@ public class DefaultRenderer : IEntityRenderer
 {
     public void Draw(EntitySnapshot entity, SpriteBatch spriteBatch, TextureManager textures)
     {
-        Identifier id = new Identifier(entity.Type);
-        TextureRegion region = textures.GetRegion(BuiltInRegistries.ENTITY_TYPES.GetRegistryIdentifier(), id);
+        Identifier typeId = new Identifier(entity.Type);
+        EntityType type = BuiltInRegistries.ENTITY_TYPES.Get(typeId);
+
+        TextureRegion region = textures.GetRegion(BuiltInRegistries.ENTITY_TYPES.GetRegistryIdentifier(), typeId);
 
         Vector2 tileSize = new Vector2(IChunk.TileSize);
 
@@ -14,7 +16,7 @@ public class DefaultRenderer : IEntityRenderer
             spriteBatch,
             entity.Position * tileSize,
             Color.White,
-            (entity.Dimensions * tileSize).ToPoint(),
+            (type.Dimensions * tileSize).ToPoint(),
             entity.Rotation
         );
     }

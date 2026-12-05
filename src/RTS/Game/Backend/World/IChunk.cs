@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework;
 public interface IChunk
 {
     public const int ChunkSize = 48;
-    public const int TileSize = 32;
+    public const int TileSize = 96;
     public const int LayerCount = 3;
 
     protected static int[][][] CreateEmptyTiles()

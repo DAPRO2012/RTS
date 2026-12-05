@@ -4,7 +4,7 @@ using System.Collections.Immutable;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
-public record EntitySnapshot(int Id, string Type, Vector2 Position, Vector2 Dimensions, float Rotation = 0f)
+public record EntitySnapshot(int Id, string Type, Vector2 Position, float Rotation = 0f)
 {
     public void Draw(SpriteBatch sb, TextureManager manager)
     {
@@ -22,9 +22,8 @@ public abstract class Entity
     private readonly EntityType _entityType;
     public EntityType EntityType =>
         _entityType;
-    private Vector2 dimensions = new Vector2(1.5f, 1.5f);
     public Vector2 Dimensions =>
-        dimensions;
+        EntityType.Dimensions;
     private Vector2 position;
     public Vector2 Position =>
         position;
@@ -260,7 +259,6 @@ public abstract class Entity
             GetId(),
             BuiltInRegistries.ENTITY_TYPES.GetKey(EntityType).ToString(),
             Position,
-            Dimensions,
             Rotation
         );
 
