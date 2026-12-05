@@ -59,7 +59,7 @@ public class Identifier
     }
 
     public bool Equals(Identifier other) => _namespace == other._namespace && _path == other._path;
-    public override bool Equals(object obj) => obj is Identifier other && Equals(other);
+    public override bool Equals(object? obj) => obj is Identifier other && Equals(other);
     public override int GetHashCode() => HashCode.Combine(_namespace, _path);
 
     public static readonly Codec<Identifier> CODEC = new IdentifierCodec(); 
