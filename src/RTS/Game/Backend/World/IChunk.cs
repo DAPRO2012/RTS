@@ -9,13 +9,13 @@ public interface IChunk
 
     protected static int[][][] CreateEmptyTiles()
     {
-        int[][][] tiles = new int[IChunk.LayerCount][][];
-        for (int l = 0; l < IChunk.LayerCount; l++)
+        int[][][] tiles = new int[LayerCount][][];
+        for (int l = 0; l < LayerCount; l++)
         {
-            tiles[l] = new int[IChunk.ChunkSize][];
-            for (int x = 0; x < IChunk.ChunkSize; x++)
+            tiles[l] = new int[ChunkSize][];
+            for (int x = 0; x < ChunkSize; x++)
             {
-                tiles[l][x] = new int[IChunk.ChunkSize];
+                tiles[l][x] = new int[ChunkSize];
             }
         }
         return tiles;
