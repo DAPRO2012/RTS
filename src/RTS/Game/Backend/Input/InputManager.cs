@@ -8,6 +8,8 @@ public class InputManager
 
     private readonly Dictionary<Identifier, IBind> bindings = [];
 
+    public KeyBinding Fullscreen { get; private set; }
+
     public KeyBinding MoveForward { get; private set; }
     public KeyBinding MoveBackward { get; private set; }
     public KeyBinding MoveLeft { get; private set; }
@@ -18,6 +20,8 @@ public class InputManager
 
     public InputManager()
     {
+        Fullscreen = Register(new KeyBinding(Identifier.fromDefaultNamespace("Fullscreen"), Keys.F11));
+
         MoveForward = Register(new KeyBinding(Identifier.fromDefaultNamespace("Forward"), Keys.W));
         MoveBackward = Register(new KeyBinding(Identifier.fromDefaultNamespace("Backward"), Keys.S));
 

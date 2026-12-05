@@ -42,6 +42,8 @@ public class Main : Microsoft.Xna.Framework.Game
         ]);
         IsMouseVisible = true;
 
+        _graphics.HardwareModeSwitch = false;
+
         Window.AllowUserResizing = true;
         Window.ClientSizeChanged += (sender, e) =>
         {
@@ -59,6 +61,8 @@ public class Main : Microsoft.Xna.Framework.Game
             }
             if (apply) _graphics.ApplyChanges();
         };
+
+        _graphics.ApplyChanges();
     }
 
     protected override void Initialize()
@@ -107,9 +111,8 @@ public class Main : Microsoft.Xna.Framework.Game
         Dimensions = GraphicsDevice.Viewport;
 
         InputManager.Instance.Update();
-
-        if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
-            Exit();
+        if (InputManager.Instance.Fullscreen.WasPressed)
+            _graphics.ToggleFullScreen();
 
         Scene.UpdateScene(gameTime);
         _screenManager.Update(gameTime);
