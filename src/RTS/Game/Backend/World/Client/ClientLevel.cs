@@ -1,22 +1,13 @@
-using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using RTS;
 
-public class ClientLevel : ILevel
+public class ClientLevel : Level<ClientChunk>
 {
-    private readonly Dictionary<int, Entity> _entities = [];
-    protected Dictionary<Point, ClientChunk> loadedChunks = [];
-    public ReadOnlyDictionary<Point, IChunk> GetChunks() =>
-        new(
-            loadedChunks.ToDictionary(entry => entry.Key, entry => (IChunk)entry.Value)
-        );
-    public IChunk GetChunk(Point position) =>
-        loadedChunks[position];
+    private readonly Dictionary<int, EntitySnapshot> _entitySnapshots = [];
+    public void UpdateEntityFromSnapshot(EntitySnapshot snapshot) =>
+        _entitySnapshots[snapshot.Id] = snapshot;
 
     public bool RemoveChunk(Point position) =>
         loadedChunks.Remove(position);
@@ -36,35 +27,29 @@ public class ClientLevel : ILevel
     {
         foreach (ClientChunk chunk in loadedChunks.Values.ToArray())
             chunk.BuildCache(sb, tm, this);
+        foreach (EntitySnapshot snapshot in _entitySnapshots.Values)
+            BuiltInRegistries.ENTITY_TYPES.Get(new Identifier(snapshot.Type));
     }
 
     public void Draw(SpriteBatch spriteBatch, TextureManager manager)
     {
         foreach (ClientChunk chunk in loadedChunks.Values)
-        {
             chunk.DrawBase(spriteBatch);
-        }
         foreach (ClientChunk chunk in loadedChunks.Values)
-        {
             chunk.DrawOverlays(spriteBatch);
-        }
+        foreach (EntitySnapshot snapshot in _entitySnapshots.Values)
+            snapshot.Draw(spriteBatch, manager);
     }
 
-    public int GetTile(Point position, WorldLayer layer) =>
-        GetTile(position.X, position.Y, layer);
-    public int GetTile(int x, int y, WorldLayer layer)
+    protected override int GetTileFromChunk(
+        Point chunkPosition,
+        Point inChunkPosition,
+        WorldLayer layer
+    )
     {
-        Point ChunkPos = new Point(
-            (int)Math.Floor(x / (float)IChunk.ChunkSize),
-            (int)Math.Floor(y / (float)IChunk.ChunkSize)
-        );
-        if (!loadedChunks.ContainsKey(ChunkPos))
+        if (!loadedChunks.TryGetValue(chunkPosition, out ClientChunk chunk))
             return 0;
-        Point inChunkPos = new Point(
-            x - ChunkPos.X * IChunk.ChunkSize,
-            y - ChunkPos.Y * IChunk.ChunkSize
-        );
 
-        return loadedChunks[ChunkPos].GetTile(inChunkPos.X, inChunkPos.Y, layer);
+        return chunk.GetTile(inChunkPosition.X, inChunkPosition.Y, layer);
     }
 }

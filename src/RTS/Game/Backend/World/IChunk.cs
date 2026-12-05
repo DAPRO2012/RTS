@@ -1,9 +1,10 @@
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 
 public interface IChunk
 {
     public const int ChunkSize = 48;
-    public const int TileSize = 64;
+    public const int TileSize = 1;
     public const int LayerCount = 3;
 
     protected static int[][][] CreateEmptyTiles()
@@ -28,4 +29,6 @@ public interface IChunk
 
     public void UpdateWithSnapshot(ChunkSnapshot snapshot);
     public ChunkSnapshot GenerateSnapshot();
+
+    public List<AABB> GetBlockCollisions();
 }

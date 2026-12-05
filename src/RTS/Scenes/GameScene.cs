@@ -7,34 +7,58 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using RTS;
+using RTS.Game.Frontend.Registries;
 
 public class GameScene(ContentManager content, TextureManager textureManager, ScreenManager screenManager) : Scene(content, screenManager)
 {
     ClientLevel clientLevel = new();
     ServerLevel serverLevel = new("test");
 
+    private Player player;
+
     public Camera Camera = new(null);
-    public Vector2 CameraPos = Vector2.Zero;
-    public float CameraSpeed = 1000f;
+    public float CameraSpeed = 5f;
+    public float CameraOffset = 10;
 
     private readonly TextureManager _textureManager = textureManager;
 
-    public override void Initialize(ContentManager content) {}
+    //UI
+    protected readonly UIRenderer renderer = new(textureManager);
+
+    public SideBar SideBar = new()
+    {
+        BackgroundColor = Color.Blue,
+    };
+
+    public override void Initialize(ContentManager content)
+    {
+        Elements.Add(SideBar);
+        player = EntityTypes.PLAYER.Create(serverLevel);
+    }
 
     public override void Update(GameTime gameTime)
     {
         float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-        if (InputManager.Instance.MoveForward.IsDown())
-            CameraPos.Y -= CameraSpeed * deltaTime;
-        if (InputManager.Instance.MoveBackward.IsDown())
-            CameraPos.Y += CameraSpeed * deltaTime;
-        if (InputManager.Instance.MoveLeft.IsDown())
-            CameraPos.X -= CameraSpeed * deltaTime;
-        if (InputManager.Instance.MoveRight.IsDown())
-            CameraPos.X += CameraSpeed * deltaTime;
+        Vector2 movementDirection = new();
 
-        Camera.Update(gameTime, CameraPos, Main.Dimensions);
+        if (InputManager.Instance.MoveForward.IsDown())
+            movementDirection.Y -= 1f;
+        if (InputManager.Instance.MoveBackward.IsDown())
+            movementDirection.Y += 1f;
+        if (InputManager.Instance.MoveLeft.IsDown())
+            movementDirection.X -= 1f;
+        if (InputManager.Instance.MoveRight.IsDown())
+            movementDirection.X += 1f;
+
+        player.HasMovementInput = movementDirection != Vector2.Zero;
+        if (movementDirection != Vector2.Zero)
+        {
+            movementDirection.Normalize();
+            player.SetVelocity(movementDirection * CameraSpeed);
+        }
+
+        Camera.Update(gameTime, player.Position * IChunk.TileSize, Main.Dimensions);
 
         float chunkWorldSize = IChunk.TileSize * IChunk.ChunkSize;
         float halfViewWidth = Main.Dimensions.Width / (2f * Camera.Scale);
@@ -66,15 +90,12 @@ public class GameScene(ContentManager content, TextureManager textureManager, Sc
             clientLevel.SetChunk(point, serverLevel.GetChunk(point).GenerateSnapshot());
         }
 
-        /*
-        foreach (var chunkPoint in clientChunks)
-        if (chunkPoint.Value.IsChanged)
-            serverLevel.GetChunk(chunkPoint.Key).UpdateWithSnapshot(chunkPoint.Value.GenerateSnapshot());
+        serverLevel.Tick(deltaTime);
 
-        foreach (var chunkPoint in clientChunks)
-        if (chunkPoint.Value.IsChanged)
-            clientLevel.GetChunk(chunkPoint.Key).UpdateWithSnapshot(chunkPoint.Value.GenerateSnapshot());
-        */
+        while (serverLevel.UpdatedEntities.Count > 0)
+            clientLevel.UpdateEntityFromSnapshot(serverLevel.UpdatedEntities.Dequeue().GenerateSnapshot());
+
+        Elements.ForEach(e => e.Update(gameTime));
     }
 
     public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
@@ -84,6 +105,10 @@ public class GameScene(ContentManager content, TextureManager textureManager, Sc
         clientLevel.BuildCache(spriteBatch, _textureManager);
         spriteBatch.Begin(SpriteSortMode.BackToFront, transformMatrix:Camera.ScaleMatrix * Camera.TranslationMatrix);
             clientLevel.Draw(spriteBatch, _textureManager);
+        spriteBatch.End();
+
+        spriteBatch.Begin();
+            Elements.ForEach(e => e.Draw(spriteBatch, renderer));
         spriteBatch.End();
     }
 }

@@ -1,76 +1,32 @@
-#nullable enable
-
-using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
-using RTS;
 
-public class UIElement(string name) : IElement
+public abstract class UIElement
 {
-    //Static Vars
+    public ILayout Layout { get; set; }
+    public Rectangle Bounds { get; private set; }
+    public bool IsVisible { get; set; } = true;
+    public bool IsEnabled { get; set; } = true;
 
-    //Instance Vars
-    public string Name { get; } = name;
-    public UIElement? Parent = null;
-    protected readonly List<UIElement> _children = [];
-
-    public void AddChild(UIElement child)
-    {
-        _children.Add(child);
-        child.Parent = this;
-    }
-
-    public Point Position = Point.Zero;
-    public Point Size = Point.Zero;
-    public UIAnchor? Anchor = null;
-
-    public Rectangle BoundingBox => new(GetScreenPosition(), Size);
-
-    //Graphics
-    public Identifier? BackgroundTextureId = null;
-    public TextureManager? TextureManager = null;
     public Color BackgroundColor = Color.White;
 
-    public bool IsActive = true;
-    public bool IsVisible = true;
+    public readonly List<UIElement> Children = [];
 
-    public bool IsHovering { get; private set; } = false;
-
-    //Instance Methods
-    public Point GetScreenUnanchoredPosition() => Position + (Parent?.GetScreenPosition() ?? Point.Zero);
-    public Point GetScreenPosition() => Anchor?.GetScreenPosition(this) ?? GetScreenUnanchoredPosition();
-
-    //Overridable Methods
-    public Action OnClicked = () => {};
-    public Action OnUpdate = () => {};
-
-    public virtual void Update(GameTime gameTime)
+    public virtual void Arrange(Rectangle parentBounds)
     {
-        MouseState ms = Mouse.GetState();
-        IsHovering = BoundingBox.Contains(ms.Position) && IsActive;
-
-        if (IsHovering && InputManager.Instance.LeftClick.ConsumeClick())
-        {
-            OnClicked();
-        }
-
-        OnUpdate();
-        _children.ForEach((c) => c.Update(gameTime));
+        Bounds = Layout.Arrange(parentBounds);
     }
 
-    protected virtual void CustomDraw(GameTime gameTime, SpriteBatch spriteBatch) {}
-    public void Draw(GameTime gameTime, SpriteBatch spriteBatch)
+    public virtual void Update(GameTime gameTime) { }
+    public virtual void Draw(SpriteBatch batch, UIRenderer renderer)
     {
-        if (BackgroundTextureId is not null
-            && TextureManager?.GetRegion(BackgroundTextureId) is TextureRegion backgroundTexture)
-        {
-            backgroundTexture.Draw(spriteBatch, BoundingBox, BackgroundColor);
-        }
+        if (!IsVisible)
+            return;
 
-        CustomDraw(gameTime, spriteBatch);
+        renderer.Fill(batch, Bounds, BackgroundColor);
 
-        _children.ForEach((c) => c.Draw(gameTime, spriteBatch));
+        foreach (var child in Children)
+            child.Draw(batch, renderer);
     }
 }

@@ -2,13 +2,15 @@ using System;
 
 public abstract class EntityType
 {
-    protected readonly EntityCategory _category;
+    protected readonly EntityCategory category;
     protected readonly bool serialize;
+    protected readonly IEntityRenderer renderer;
 
-    protected EntityType(EntityCategory category, bool serialize)
+    protected EntityType(EntityCategory category, bool serialize, IEntityRenderer renderer)
     {
-        _category = category;
+        this.category = category;
         this.serialize = serialize;
+        this.renderer = renderer;
     }
 }
 
@@ -20,16 +22,11 @@ public class EntityType<T> : EntityType where T : Entity
     {
         T entity = _factory(level);
         level.AddFreshEntity(entity);
+        return entity;
     }
 
-    public EntityType(Func<ServerLevel, T> factory, EntityCategory category)
-        : base(category, true)
-    {
-        _factory = factory;
-    }
-
-    public EntityType(Func<ServerLevel, T> factory, EntityCategory category, bool serialize)
-        : base(category, serialize)
+    public EntityType(Func<ServerLevel, T> factory, EntityCategory category, bool serialize = true, IEntityRenderer renderer = null)
+        : base(category, serialize, renderer ?? EntityRenderers.DEFAULT)
     {
         _factory = factory;
     }
@@ -40,6 +37,7 @@ public class EntityType<T> : EntityType where T : Entity
         private readonly EntityCategory _category;
 
         private bool serialize = true;
+        private IEntityRenderer renderer = EntityRenderers.DEFAULT;
 
         private Builder(Func<ServerLevel, T> factory, EntityCategory category)
         {
@@ -55,6 +53,12 @@ public class EntityType<T> : EntityType where T : Entity
         public Builder NoSave()
         {
             serialize = false;
+            return this;
+        }
+
+        public Builder WithRenderer(IEntityRenderer renderer)
+        {
+            this.renderer = renderer;
             return this;
         }
 

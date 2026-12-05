@@ -10,6 +10,8 @@ public class LoadingEventSubscriber
     {
         Grounds.Register();
         Materials.Register();
+        EntityTypes.Register();
+        EntityRenderers.Register();
 
         BiomeDataLoader.Load(e.ResourceManager);
 

@@ -1,5 +1,3 @@
-using Microsoft.VisualBasic.Logging;
-
 public static class LogUtils
 {
     private static Logger logger;

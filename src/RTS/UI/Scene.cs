@@ -21,9 +21,7 @@ public abstract class Scene
 
     //Scene Logic
     protected ScreenManager ScreenManager;
-    protected List<IElement> drawables = [];
-    protected void UpdateDrawables(GameTime gameTime) => drawables.ForEach((d) => d.Update(gameTime));
-    protected void DrawDrawables(GameTime gameTime, SpriteBatch spriteBatch) => drawables.ForEach((d) => d.Draw(gameTime, spriteBatch));
+    protected List<UIElement> Elements = [];
 
     public Scene(ContentManager content, ScreenManager manager)
     {

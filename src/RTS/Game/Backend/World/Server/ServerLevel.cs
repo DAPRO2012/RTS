@@ -2,37 +2,36 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
-using System.Linq;
 using Microsoft.Xna.Framework;
 using RTS;
 
-public class ServerLevel : ILevel
+public class ServerLevel : Level<ServerChunk>, ITickable
 {
     private readonly Logger LOGGER = LogUtils.GetLogger();
 
     private int nextEntityId = 1;
+    protected readonly Dictionary<int, Entity> _entities = [];
+    public ReadOnlyDictionary<int, Entity> Entities => _entities.AsReadOnly();
+    public Queue<Entity> UpdatedEntities = [];
 
     protected readonly static SavedStorage WorldStorage = new(new(AppContext.BaseDirectory, "data", "saves"));
     private readonly string _worldName;
     private readonly ChunkGenerator _generator;
 
-    private readonly Dictionary<int, Entity> _entities = [];
     public void AddFreshEntity(Entity entity, Vector2? position = null)
     {
         int id = entity.GetId();
         if (id >= nextEntityId || !_entities.TryAdd(id, entity))
             LOGGER.Error("Tried adding entity with already registered Id.");
-        else if (position != null)
-            entity.SetPosRaw(position.Value.X, position.Value.Y);
+        else
+        {
+            if (position != null)
+                entity.SetPosRaw(position.Value.X, position.Value.Y);
+        }
     }
 
-    protected Dictionary<Point, ServerChunk> loadedChunks = [];
-    public ReadOnlyDictionary<Point, IChunk> GetChunks() =>
-        new(
-            loadedChunks.ToDictionary(entry => entry.Key, entry => (IChunk)entry.Value)
-        );
-    public IChunk GetChunk(Point position) =>
-        loadedChunks[position];
+    public IChunk GetChunk(int x, int y) =>
+        GetChunk(new Point(x, y));
 
     public bool IsLoaded(Point point) => loadedChunks.ContainsKey(point);
 
@@ -85,30 +84,51 @@ public class ServerLevel : ILevel
         _generator = new(seed);
     }
 
-    public int GetTile(Point position, WorldLayer layer) =>
-        GetTile(position.X, position.Y, layer);
-    public int GetTile(int x, int y, WorldLayer layer)
+    protected override int GetTileFromChunk(
+        Point chunkPosition,
+        Point inChunkPosition,
+        WorldLayer layer
+    )
     {
-        Point ChunkPos = new Point(
-            (int)Math.Floor(x / (float)IChunk.ChunkSize),
-            (int)Math.Floor(y / (float)IChunk.ChunkSize)
-        );
-        Point inChunkPos = new Point(
-            x - ChunkPos.X * IChunk.ChunkSize,
-            y - ChunkPos.Y * IChunk.ChunkSize
-        );
-
-        ServerChunk ServerChunk = LoadChunk(ChunkPos).Result().GetValue();
-        return ServerChunk.GetTile(inChunkPos.X, inChunkPos.Y, layer);
+        ServerChunk chunk = LoadChunk(chunkPosition).Result().GetValue();
+        return chunk.GetTile(inChunkPosition.X, inChunkPosition.Y, layer);
     }
 
     public ImmutableList<AABB> GetBlockCollisions(Entity source, AABB boundingBox)
     {
-        throw new NotImplementedException();
+        ImmutableList<AABB>.Builder returnList = ImmutableList.CreateBuilder<AABB>();
+
+        Vector2 bbMins = boundingBox.Mins;
+        Point minChunk = new Point((int)Math.Floor(bbMins.X / IChunk.ChunkSize), (int)Math.Floor(bbMins.Y / IChunk.ChunkSize));
+
+        Vector2 bbMaxes = boundingBox.Maxes;
+        Point maxChunk = new Point((int)Math.Ceiling(bbMaxes.X / IChunk.ChunkSize), (int)Math.Ceiling(bbMaxes.Y / IChunk.ChunkSize));
+
+        for (int chunkX = minChunk.X; chunkX <= maxChunk.X; chunkX++)
+        for (int chunkY = minChunk.Y; chunkY <= maxChunk.Y; chunkY++)
+        {
+            IChunk chunk = GetChunk(chunkX, chunkY);
+            returnList.AddRange(
+                chunk.GetBlockCollisions()
+            );
+        }
+
+        return returnList.ToImmutable();
     }
 
     public int GetNextEntityId() =>
         nextEntityId;
     public int ConsumeNextEntityId() =>
         nextEntityId++;
+
+    public void Tick(float delta)
+    {
+        foreach (var entity in _entities)
+        {
+            Entity val = entity.Value;
+            val.Tick(delta);
+            if (val.Changed)
+                UpdatedEntities.Enqueue(val);
+        }
+    }
 }

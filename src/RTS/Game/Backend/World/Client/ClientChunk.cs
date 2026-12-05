@@ -175,6 +175,18 @@ public class ClientChunk : IChunk
     {
         return _tiles[(int)layer][x][y];
     }
+    public AABB GetAABB(int x, int y, WorldLayer layer)
+    {
+        int tile = GetTile(x, y, layer);
+        BoundingBoxGetter bbGetter = new BoundingBoxGetter.Empty();
+        if (layer == WorldLayer.Ground)
+            bbGetter = BuiltInRegistries.GROUNDS.Get(tile);
+        else if (layer == WorldLayer.Material)
+            bbGetter = BuiltInRegistries.MATERIALS.Get(tile);
+        else if (layer == WorldLayer.Structure)
+            bbGetter = BuiltInRegistries.STRUCTURES.Get(tile);
+        return bbGetter.GetBoundingBox();
+    }
 
     public void UpdateWithSnapshot(ChunkSnapshot snapshot)
     {
@@ -189,4 +201,16 @@ public class ClientChunk : IChunk
     }
     public ChunkSnapshot GenerateSnapshot() =>
         new ChunkSnapshot(_tiles);
+
+    public List<AABB> GetBlockCollisions()
+    {
+        List<AABB> collisions = [];
+
+        for (int l = 0; l < _tiles.Length; l++)
+        for (int x = 0; x < _tiles[l].Length; x++)
+        for (int y = 0; y < _tiles[l][x].Length; y++)
+           collisions.Add(GetAABB(x, y, (WorldLayer)l));
+        
+        return collisions;
+    }
 }

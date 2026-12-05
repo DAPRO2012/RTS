@@ -7,32 +7,33 @@ using RTS;
 public class MenuScene(ContentManager content, TextureManager textureManager, ScreenManager manager) : Scene(content, manager)
 {
     private readonly Identifier _gradientId = Identifier.fromDefaultNamespace("textures/scenes/menu/menu_grad.png");
-    public Font pixelFont;
-    public UIText ContinueButton = new("playButton")
-    {
-        Anchor = new SideAnchor(SideAnchor.SideHorizontal.Middle, SideAnchor.SideVerical.Bottom),
-        Size = new(100, 75),
-        Position = new(0, -25),
-        BackgroundTextureId = Identifier.fromDefaultNamespace("textures/blank.png"),
-        TextureManager = textureManager,
-        BackgroundColor = Color.Black,
+    private readonly UIRenderer renderer = new(textureManager);
 
-        Getter = () => "Continue"
+    public int MenuButtonWidth = 200;
+    public int MenuButtonHeight = 50;
+    public TextElement ContinueButton = new()
+    {
+        BackgroundColor = Color.Black,
+        Text = "Continue"
     };
 
 
     public override void Initialize(ContentManager content)
     {
-        pixelFont = new(Identifier.fromDefaultNamespace("fonts/Silkscreen-Regular.ttf"), content);
+        ContinueButton.SetFont(Identifier.fromDefaultNamespace("fonts/Silkscreen-Regular.ttf"), content);
+        ContinueButton.Layout = new AnchorLayout(
+            Min: new Vector2(0.5f, 1.0f),
+            Max: new Vector2(0.5f, 1.0f),
+            OffsetMin: new Vector2(-MenuButtonWidth / 2f, -10 - MenuButtonHeight),
+            OffsetMax: new Vector2(MenuButtonWidth / 2f, -10)
+        );
 
-        ContinueButton.OnClicked = () => Set(Identifier.fromDefaultNamespace("game"), ScreenManager);
-        ContinueButton.Font = pixelFont;
-        drawables.Add(ContinueButton);
+        Elements.Add(ContinueButton);
     }
 
     public override void Update(GameTime gt)
     {
-        UpdateDrawables(gt);
+        Elements.ForEach(e => e.Update(gt));
     }
 
     public override void Draw(GameTime gt, SpriteBatch sb)
@@ -45,7 +46,8 @@ public class MenuScene(ContentManager content, TextureManager textureManager, Sc
                 sb,
                 new Rectangle(0, Main.Dimensions.Height - gradHeight, Main.Dimensions.Width, gradHeight),
                 Color.White);
-            DrawDrawables(gt, sb);
+            ContinueButton.Arrange(Main.Dimensions.Bounds);
+            Elements.ForEach(e => e.Draw(sb, renderer));
         sb.End();
     }
 }
