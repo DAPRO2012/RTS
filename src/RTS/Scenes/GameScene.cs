@@ -24,6 +24,7 @@ public class GameScene(ContentManager content, TextureManager textureManager, Sc
 
     //UI
     protected readonly UIRenderer renderer = new(textureManager);
+    protected List<UIElement> Elements = [];
 
     public SideBar SideBar = new()
     {
