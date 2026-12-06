@@ -12,24 +12,16 @@ public class SavedStorage
 
     public SavedStorage(Path path)
     {
-        path.CreateDirectory();
-        _path = path;
+        _path = path.ToAbsolute();
+        _path.CreateDirectory();
     }
 
-    public Path GetDataFile(Identifier id)
-    {
-        Path path = id.WithSuffix(".dat").ResolveAgainst(_path);
-        if (!path.ToAbsolute().GetPath().StartsWith(_path.ToAbsolute().GetPath())) {
-            throw new Exception("SavedDataStorage attempted file access outside of data directory: {}" + path);
-        } else {
-            return path;
-        }
-    }
+    public Path GetDataFile(Identifier id) =>
+        id.WithSuffix(".dat").ResolveAgainst(_path);
 
     public JsonNode ReadJsonFromDisk(Path file)
     {
-        Path path = new(System.IO.Path.Combine(_path.GetPath(), file.GetPath()));
-
+        Path path = file.ResolveAgainst(_path);
         using FileStream fileStream = File.OpenRead(path.GetPath());
         return JsonNode.Parse(fileStream);
     }
@@ -37,9 +29,23 @@ public class SavedStorage
 
     public void WriteJsonToDisk(Path file, JsonNode node)
     {
-        Path path = new(System.IO.Path.Combine(_path.GetPath(), file.GetPath()));
-        path.CreateFile();
-        File.WriteAllText(path.GetPath(), node.ToJsonString());
+        Path path = file.ResolveAgainst(_path);
+        string directory = System.IO.Path.GetDirectoryName(path.GetPath())
+            ?? throw new InvalidOperationException($"Save path has no parent directory: {path}");
+        Directory.CreateDirectory(directory);
+
+        string temporaryPath = System.IO.Path.Combine(
+            directory,
+            $".{System.IO.Path.GetFileName(path.GetPath())}.{Guid.NewGuid():N}.tmp");
+        try
+        {
+            File.WriteAllText(temporaryPath, node.ToJsonString());
+            File.Move(temporaryPath, path.GetPath(), overwrite: true);
+        }
+        finally
+        {
+            File.Delete(temporaryPath);
+        }
     }
     public void WriteCodecToDisk<T>(Path file, T obj, Codec<T> codec)
     {

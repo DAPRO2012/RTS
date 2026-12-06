@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
@@ -8,10 +9,12 @@ public class MenuScene(ContentManager content, TextureManager textureManager, Sc
 {
     private readonly Identifier _gradientId = Identifier.fromDefaultNamespace("textures/scenes/menu/menu_grad.png");
     private readonly UIRenderer renderer = new(textureManager);
+    private readonly List<UIElement> Elements = [];
 
     public int MenuButtonWidth = 200;
     public int MenuButtonHeight = 50;
-    public TextElement ContinueButton = new()
+    public int MenuButtonPadding = 10;
+    public TextElement PlayButton = new()
     {
         BackgroundColor = Color.Black,
         Text = "Continue"
@@ -21,25 +24,25 @@ public class MenuScene(ContentManager content, TextureManager textureManager, Sc
 
     public override void Initialize(ContentManager content)
     {
-        ContinueButton.SetFont(Identifier.fromDefaultNamespace("fonts/Silkscreen-Regular.ttf"), content);
-        ContinueButton.Layout = new AnchorLayout(
-            Min: new Vector2(0.5f, 1.0f),
-            Max: new Vector2(0.5f, 1.0f),
-            OffsetMin: new Vector2(-MenuButtonWidth / 2f, -10 - MenuButtonHeight),
-            OffsetMax: new Vector2(MenuButtonWidth / 2f, -10)
+        PlayButton.SetFont(Identifier.fromDefaultNamespace("fonts/Silkscreen-Regular.ttf"), content);
+        PlayButton.Layout = new AnchorLayout(
+            Min: new Vector2(0.5f, 0.0f),
+            Max: new Vector2(0.5f, 0.0f),
+            OffsetMin: new Vector2(-MenuButtonWidth / 2f, MenuButtonPadding - MenuButtonHeight),
+            OffsetMax: new Vector2(MenuButtonWidth / 2f, MenuButtonPadding)
         );
 
-        Elements.Add(ContinueButton);
+        Elements.Add(PlayButton);
     }
 
     public override void Update(GameTime gt)
     {
-        ContinueButton.Arrange(Main.Dimensions.Bounds);
+        PlayButton.Arrange(Main.Dimensions.Bounds);
 
         MouseBinding leftClick = InputManager.Instance.LeftClick;
-        bool pointerInside = ContinueButton.IsVisible
-            && ContinueButton.IsEnabled
-            && ContinueButton.Bounds.Contains(InputManager.Instance.MousePosition);
+        bool pointerInside = PlayButton.IsVisible
+            && PlayButton.IsEnabled
+            && PlayButton.Bounds.Contains(InputManager.Instance.MousePosition);
 
         if (leftClick.WasPressed)
             _continuePressed = pointerInside;

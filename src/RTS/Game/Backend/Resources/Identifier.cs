@@ -48,14 +48,7 @@ public class Identifier
 
     public Path ResolveAgainst(Path root)
     {
-        Path fullPath = new(System.IO.Path.GetFullPath(System.IO.Path.Combine(root.GetPath(), GetNamespace(), GetPath())));
-        Path fullRoot = new(System.IO.Path.GetFullPath(root.GetPath()));
-        if (!fullPath.GetPath().StartsWith(fullRoot.GetPath()))
-            throw new Exception(
-                string.Format("Identifier \"%s\" tried to access path \"%s\" from root \"%s\"", this, fullPath, fullRoot)
-            );
-        else
-            return fullPath;
+        return new Path(System.IO.Path.Combine(GetNamespace(), GetPath())).ResolveAgainst(root);
     }
 
     public bool Equals(Identifier other) => _namespace == other._namespace && _path == other._path;

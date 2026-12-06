@@ -45,5 +45,26 @@ public class Path(string path)
 
     public Path ToAbsolute() => new Path(System.IO.Path.GetFullPath(GetPath()));
 
+    public Path ResolveAgainst(Path root)
+    {
+        string fullRoot = System.IO.Path.GetFullPath(root.GetPath());
+        string fullPath = System.IO.Path.GetFullPath(GetPath(), fullRoot);
+        string relativePath = System.IO.Path.GetRelativePath(fullRoot, fullPath);
+        StringComparison comparison = OperatingSystem.IsWindows()
+            ? StringComparison.OrdinalIgnoreCase
+            : StringComparison.Ordinal;
+
+        if (System.IO.Path.IsPathRooted(relativePath)
+            || relativePath == ".."
+            || relativePath.StartsWith(".." + System.IO.Path.DirectorySeparatorChar, comparison)
+            || relativePath.StartsWith(".." + System.IO.Path.AltDirectorySeparatorChar, comparison))
+        {
+            throw new UnauthorizedAccessException(
+                $"Path '{GetPath()}' resolves outside of root directory '{fullRoot}'.");
+        }
+
+        return new Path(fullPath);
+    }
+
     public override string ToString() => GetPath();
 }

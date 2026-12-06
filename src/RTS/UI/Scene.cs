@@ -21,7 +21,6 @@ public abstract class Scene
 
     //Scene Logic
     protected ScreenManager ScreenManager;
-    protected List<UIElement> Elements = [];
 
     public Scene(ContentManager content, ScreenManager manager)
     {
