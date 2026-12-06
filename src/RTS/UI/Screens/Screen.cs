@@ -5,8 +5,8 @@ using Microsoft.Xna.Framework.Graphics;
 
 public class Screen : IElement
 {
-    private readonly ScreenManager _manager;
-    private readonly UIRenderer _renderer;
+    protected readonly ScreenManager _manager;
+    protected readonly UIRenderer _renderer;
 
     public readonly TextElement Title = new TextElement();
 
@@ -20,8 +20,11 @@ public class Screen : IElement
         _renderer = renderer;
     }
 
-    public virtual void DrawTitle(SpriteBatch sb, UIRenderer renderer) =>
-        Title.Draw(sb, _renderer);
+    public virtual void DrawTitle(SpriteBatch sb, UIRenderer renderer)
+    {
+        if (Title.Text != null)
+            Title.Draw(sb, _renderer);
+    }
     public virtual void DrawWidgets(GameTime gt, SpriteBatch sb) =>
         _widgets.ForEach(w => w.Draw(gt, sb));
     public virtual void DrawBackground(GameTime gt, SpriteBatch sb) { }

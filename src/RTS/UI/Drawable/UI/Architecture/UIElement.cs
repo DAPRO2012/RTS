@@ -18,6 +18,8 @@ public abstract class UIElement
         Bounds = Layout.Arrange(parentBounds);
     }
 
+    public virtual bool HandlePointerPressed() => false;
+
     public virtual void Update(GameTime gameTime) { }
     public virtual void Draw(SpriteBatch batch, UIRenderer renderer)
     {

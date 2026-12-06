@@ -59,7 +59,9 @@ public class GameScene(ContentManager content, TextureManager textureManager, Sc
             player.SetVelocity(movementDirection * CameraSpeed);
         }
 
-        Camera.Update(gameTime, player.Position * IChunk.TileSize, Main.Dimensions);
+        Vector2 playerCenter =
+            (player.Position + player.Dimensions / 2f) * IChunk.TileSize;
+        Camera.Update(gameTime, playerCenter, Main.Dimensions);
 
         float chunkWorldSize = IChunk.TileSize * IChunk.ChunkSize;
         float halfViewWidth = Main.Dimensions.Width / (2f * Camera.Scale);
@@ -104,7 +106,8 @@ public class GameScene(ContentManager content, TextureManager textureManager, Sc
         spriteBatch.GraphicsDevice.Clear(Color.White);
 
         clientLevel.BuildCache(spriteBatch, _textureManager);
-        spriteBatch.Begin(SpriteSortMode.BackToFront, transformMatrix:Camera.ScaleMatrix * Camera.TranslationMatrix);
+        spriteBatch.Begin(SpriteSortMode.BackToFront, samplerState: SamplerState.PointClamp, transformMatrix: Camera.ScaleMatrix * Camera.TranslationMatrix);
+
             clientLevel.Draw(spriteBatch, _textureManager);
         spriteBatch.End();
 
