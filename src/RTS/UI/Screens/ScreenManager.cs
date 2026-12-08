@@ -12,8 +12,6 @@ public class ScreenManager
     public void Push(Screen screen) => _screens.Push(screen);
     public Screen? Pop() => _screens.Count > 0 ? _screens.Pop() : null;
     public Screen? Peek() => _screens.Count > 0 ? _screens.Peek() : null;
-
-
     public void Update(GameTime gameTime)
     {
         foreach (Screen screen in _screens)

@@ -25,11 +25,13 @@ public class TextElement : UIElement
         _font = new Font(fontLoc, manager);
     }
 
+    public void SetFont(Font font) => _font = font;
+
     public override void Draw(SpriteBatch batch, UIRenderer renderer)
     {
         base.Draw(batch, renderer);
 
-        if (!IsVisible)
+        if (!IsVisible || Text == null || _font == null)
             return;
 
         Vector2 fontSize = _font.SpriteFont.MeasureString(Text);
@@ -44,9 +46,9 @@ public class TextElement : UIElement
 
         float fontX = Bounds.Left + FontMargin;
         if (Align == TextAlign.Center)
-            fontX = Bounds.Center.X - (fontSize.X / 2f);
+            fontX = Bounds.Center.X - (fontSize.X * fontScale / 2f);
         else if (Align == TextAlign.Right)
-            fontX = Bounds.Right - fontSize.X - FontMargin;
+            fontX = Bounds.Right - fontSize.X * fontScale - FontMargin;
         
         Vector2 fontPos = new Vector2(fontX, fontY);
         _font.DrawScaledToFit(Text, fontPos, (Bounds.Size - new Point(FontMargin)).ToVector2(), Color, batch);

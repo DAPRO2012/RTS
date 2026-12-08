@@ -9,7 +9,7 @@ using Microsoft.Xna.Framework.Graphics;
 using RTS;
 using RTS.Game.Frontend.Registries;
 
-public class GameScene(ContentManager content, TextureManager textureManager, ScreenManager screenManager) : Scene(content, screenManager)
+public class GameScene(ContentManager content, TextureManager textureManager) : Scene(content)
 {
     ClientLevel clientLevel = new();
     ServerLevel serverLevel = new("test");
@@ -25,6 +25,7 @@ public class GameScene(ContentManager content, TextureManager textureManager, Sc
     //UI
     protected readonly UIRenderer renderer = new(textureManager);
     protected List<UIElement> Elements = [];
+    private UIRouter? uiRouter;
 
     public SideBar SideBar = new()
     {
@@ -34,6 +35,7 @@ public class GameScene(ContentManager content, TextureManager textureManager, Sc
     public override void Initialize(ContentManager content)
     {
         Elements.Add(SideBar);
+        uiRouter = new UIRouter(Elements);
         player = EntityTypes.PLAYER.Create(serverLevel);
     }
 
@@ -98,7 +100,11 @@ public class GameScene(ContentManager content, TextureManager textureManager, Sc
         while (serverLevel.UpdatedEntities.Count > 0)
             clientLevel.UpdateEntityFromSnapshot(serverLevel.UpdatedEntities.Dequeue().GenerateSnapshot());
 
+        Elements.ForEach(e => e.Arrange(Main.Dimensions.Bounds));
         Elements.ForEach(e => e.Update(gameTime));
+        if (uiRouter is null)
+            throw new InvalidOperationException("Initialize the game scene before updating it.");
+        uiRouter.Route();
     }
 
     public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)

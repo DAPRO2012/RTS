@@ -15,9 +15,9 @@ public class LoadingEventSubscriber
 
         BiomeDataLoader.Load(e.ResourceManager);
 
-        BuiltInRegistries.SCENES.Register(Identifier.fromDefaultNamespace("menu"), new MenuScene(e.content, e.TextureManager, e.ScreenManager));
-        BuiltInRegistries.SCENES.Register(Identifier.fromDefaultNamespace("game"), new GameScene(e.content, e.TextureManager, e.ScreenManager));
+        BuiltInRegistries.SCENES.Register(Identifier.fromDefaultNamespace("menu"), new MenuScene(e.content, e.TextureManager));
+        BuiltInRegistries.SCENES.Register(Identifier.fromDefaultNamespace("game"), new GameScene(e.content, e.TextureManager));
 
-        Scene.Set(Identifier.fromDefaultNamespace("menu"), e.ScreenManager);
+        Scene.Set(Identifier.fromDefaultNamespace("menu"));
     }
 }
