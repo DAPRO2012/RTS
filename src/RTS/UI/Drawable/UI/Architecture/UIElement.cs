@@ -15,7 +15,8 @@ public abstract class UIElement
 
     public virtual void Arrange(Rectangle parentBounds)
     {
-        Bounds = Layout.Arrange(parentBounds);
+        if (Layout != null)
+            Bounds = Layout.Arrange(parentBounds);
     }
 
     public virtual bool HandlePointerPressed() => false;

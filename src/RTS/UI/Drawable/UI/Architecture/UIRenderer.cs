@@ -20,4 +20,13 @@ public sealed class UIRenderer(TextureManager textures)
     {
         textures.GetRequiredRegion(textureId).Draw(batch, bounds, tint);
     }
+    public void Texture(
+        SpriteBatch batch,
+        Identifier textureId,
+        Rectangle bounds,
+        Color tint,
+        float rotation = 0f)
+    {
+        textures.GetRequiredRegion(textureId).Draw(batch, bounds.Location.ToVector2(), tint, bounds.Size, rotation: rotation);
+    }
 }
