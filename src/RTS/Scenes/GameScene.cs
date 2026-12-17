@@ -27,8 +27,22 @@ public class GameScene(ContentManager content, TextureManager textureManager) : 
     protected List<UIElement> Elements = [];
     private UIRouter? uiRouter;
 
+    public const int SIDEBAR_X = 10;
+    public const int SIDEBAR_WIDTH = 128;
     public SideBar SideBar = new()
     {
+        CornerTexture = Identifier.fromDefaultNamespace("textures/global/ui/stretchable element/corner.png"),
+        SideTexture = Identifier.fromDefaultNamespace("textures/global/ui/stretchable element/side.png"),
+        CenterTexture = Identifier.fromDefaultNamespace("textures/blank.png"),
+        BorderSize = 32,
+
+        Layout = new AnchorLayout(
+            new Vector2(0f, 0.1f),
+            new Vector2(0f, 0.9f),
+            new Vector2(SIDEBAR_X, 0),
+            new Vector2(SIDEBAR_X + SIDEBAR_WIDTH, 0)
+        ),
+        BorderColor = Color.Blue,
         BackgroundColor = Color.Blue,
     };
 
