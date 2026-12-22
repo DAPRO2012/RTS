@@ -48,6 +48,17 @@ public class GameScene(ContentManager content, TextureManager textureManager) : 
 
     public override void Initialize(ContentManager content)
     {
+        SideBar.AddTool(new StretchableElement()
+        {
+            CornerTexture = Identifier.fromDefaultNamespace("textures/global/ui/stretchable element/corner.png"),
+            SideTexture = Identifier.fromDefaultNamespace("textures/global/ui/stretchable element/side.png"),
+            CenterTexture = Identifier.fromDefaultNamespace("textures/blank.png"),
+            BorderSize = 32,
+
+            BorderColor = Color.LightBlue,
+            BackgroundColor = Color.LightBlue
+        });
+
         Elements.Add(SideBar);
         uiRouter = new UIRouter(Elements);
         player = EntityTypes.PLAYER.Create(serverLevel);
